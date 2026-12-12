@@ -1,3 +1,175 @@
+## Minimum-Cost Infrastructure
+
+**Module:** Minimum-Cost Infrastructure  
+**Algorithm:** Kruskal's Algorithm  
+**Contributor:** Nour
+
+### 1. Problem Description and Representation
+
+The Minimum-Cost Infrastructure problem aims to connect all locations in a communication network while minimizing the total installation cost.
+
+The problem is modeled as an **undirected weighted graph**:
+- Each vertex represents a location.
+- Each edge represents a possible communication link between two locations.
+- Each edge weight represents the installation cost of that link.
+
+To solve this problem, Kruskal's Algorithm is used to find a **Minimum Spanning Tree (MST)**. An MST connects all vertices with the minimum possible total edge weight without creating cycles.
+
+### 2. Algorithm: Kruskal's Algorithm
+
+Kruskal's Algorithm is a greedy algorithm that constructs a Minimum Spanning Tree by selecting edges in ascending order of their weights.
+
+The algorithm follows these steps:
+
+1. Read the number of locations and candidate communication links.
+2. Sort all edges in ascending order based on their installation costs.
+3. Initialize a Disjoint Set Union (DSU) data structure, where each location initially belongs to a separate set.
+4. Process the sorted edges one by one.
+5. Check whether the endpoints of each edge belong to different sets.
+6. If they belong to different sets, select the edge and merge the two sets.
+7. If they belong to the same set, reject the edge because adding it would create a cycle.
+8. Continue until exactly `V - 1` edges have been selected, where `V` is the number of locations.
+9. Display the selected MST edges and calculate the total installation cost.
+
+If fewer than `V - 1` edges are selected after processing all available edges, the graph is disconnected, and no spanning tree exists.
+
+### 3. Graph Representation and Data Structures
+
+The implementation uses the following data structures:
+
+- **Edge Structure:** Stores the two endpoints of a communication link and its installation cost.
+- **Vector:** Stores location names, candidate edges, and selected MST edges.
+- **Unordered Map:** Maps location names to integer indices for efficient vertex lookup.
+- **Disjoint Set Union (DSU):** Maintains connected components and efficiently detects cycles.
+
+The DSU implementation uses two optimization techniques:
+
+- **Path Compression:** Makes future Find operations faster by connecting visited vertices directly to their representative.
+- **Union by Rank:** Merges the smaller-rank tree under the larger-rank tree to keep the DSU structure balanced.
+
+These techniques make cycle detection and set merging very efficient.
+
+### 4. Minimum Spanning Tree vs. Shortest-Path Tree
+
+Although both structures are trees, they solve different problems.
+
+| Minimum Spanning Tree (MST) | Shortest-Path Tree (SPT) |
+|---|---|
+| Connects all vertices with minimum total edge weight. | Finds minimum-cost paths from one source vertex to all other reachable vertices. |
+| Does not require a starting vertex. | Requires a designated source vertex. |
+| Minimizes the total cost of the entire tree. | Minimizes the distance from the source to each vertex. |
+| Commonly constructed using Kruskal's or Prim's algorithm. | Commonly constructed using Dijkstra's algorithm for nonnegative edge weights. |
+
+In this project, an MST is appropriate because the objective is to connect all company locations with the lowest possible total installation cost, rather than finding the shortest route from one particular location.
+
+### 5. Complexity Analysis
+
+Let:
+- `V` be the number of vertices (locations).
+- `E` be the number of edges (candidate communication links).
+
+The time complexity consists of the following operations:
+
+1. **Graph Input and Initialization:** `O(V + E)` average, including location mapping.
+2. **Sorting Edges:** `O(E log E)`, because all edges must be sorted by installation cost.
+3. **DSU Operations:** `O(E α(V))`, where `α(V)` is the inverse Ackermann function, which grows extremely slowly.
+4. **Constructing and Displaying the MST:** `O(V)`.
+
+Therefore, the overall time complexity is:
+
+**`O(V + E log E + E α(V))`**
+
+This is commonly simplified to:
+
+**`O(E log E)`**
+
+The space complexity is:
+
+**`O(V + E)`**
+
+This is because the implementation stores the vertices, edges, DSU arrays, and selected MST edges.
+
+### 6. Testing and Results
+
+The implementation was tested using three different test cases to verify its correctness.
+
+#### Test Case 1: Original Sample – Connected Graph
+
+**Input:**
+
+```text
+4 5
+W A B C
+W A 4
+W B 2
+A B 1
+A C 5
+B C 3
+```
+
+**Expected Output:**
+
+```text
+Selected MST edges:
+A - B : 1
+W - B : 2
+B - C : 3
+Total installation cost: 6
+```
+
+**Purpose:** Verifies that the algorithm selects the minimum-cost edges that connect all four locations without creating cycles. The total installation cost is `1 + 2 + 3 = 6`.
+
+#### Test Case 2: Disconnected Network
+
+**Input:**
+
+```text
+4 2
+W A B C
+W A 2
+B C 3
+```
+
+**Expected Output:**
+
+```text
+No spanning tree exists.
+The network is disconnected.
+```
+
+**Purpose:** Verifies that the program detects a disconnected graph. The locations form two separate connected components, and no spanning tree can connect all four locations.
+
+#### Test Case 3: Graph Containing Cycles
+
+**Input:**
+
+```text
+5 7
+A B C D E
+A B 4
+A C 2
+B C 1
+B D 5
+C D 8
+C E 10
+D E 2
+```
+
+**Expected Output:**
+
+```text
+Selected MST edges:
+B - C : 1
+A - C : 2
+D - E : 2
+B - D : 5
+Total installation cost: 10
+```
+
+**Purpose:** Verifies that the algorithm rejects edges that would create cycles while still connecting all five locations. The resulting MST has a total installation cost of `1 + 2 + 2 + 5 = 10`.
+
+----
+
 ## Task Scheduling Using Topological Sorting
 
 **Module:** Task Scheduling  
