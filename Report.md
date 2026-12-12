@@ -1,3 +1,163 @@
+## Shortest Paths – Floyd–Warshall
+
+**Module:** Shortest Paths (Part 2)  
+**Algorithm:** Floyd–Warshall Algorithm  
+**Contributor:** Nada
+
+### 1. Problem Description and Representation
+
+The Shortest Paths problem aims to find the minimum travel cost between locations in the Smart City Delivery System.
+- Each vertex represents a location.
+- Each edge represents a road connecting two locations.
+- Each edge weight represents the travel cost of that road.
+
+We use a **two-dimensional distance matrix** to represent the graph:
+
+- If two locations are directly connected, the matrix stores the road cost.
+- If there is no direct connection, the matrix stores `INF` (infinity).
+- The diagonal elements are initialized to `0` because the distance from a location to itself is zero.
+
+The program reads the number of locations, their names, the number of roads, and the road information from the user.
+
+### 2. Algorithm: Floyd–Warshall
+
+We chose Floyd–Warshall because it finds the shortest distances between **all pairs of locations**. It checks whether passing through an intermediate location gives a shorter path.
+
+The algorithm uses three nested loops:
+
+1. **k:** Represents the intermediate location.
+2. **i:** Represents the starting location.
+3. **j:** Represents the destination location.
+
+For each pair of locations, the algorithm calculates:
+
+`New Distance = Distance(i, k) + Distance(k, j)`
+
+If the new distance is smaller than the current distance, the algorithm updates the distance matrix.
+
+After all iterations, the matrix contains the shortest distances between every pair of reachable locations. Unreachable locations remain marked as `INF`.
+
+### 4. Complexity Analysis
+
+- `V` be the number of vertices (locations).
+
+**Time Complexity:**
+
+`O(V³)`
+
+Floyd–Warshall uses three nested loops, and each loop visits all vertices. Therefore, the total number of operations is proportional to `V × V × V`.
+
+**Space Complexity:**
+
+`O(V²)`
+
+The algorithm uses a two-dimensional matrix to store the distances between all pairs of vertices. The matrix contains `V × V` elements.
+
+### 5. Testing and Results
+
+The Floyd–Warshall implementation was tested using three different test cases to verify its correctness.
+
+#### Test Case 1: Assignment Sample – Connected Graph
+
+**Input:**
+
+```text
+4
+W A B C
+5
+W A 2
+W B 6
+A B 1
+A C 7
+B C 3
+```
+
+**Expected Output:**
+
+```text
+Floyd-Warshall Matrix:
+
+         W         A         B         C
+W        0         2         3         6
+A        2         0         1         4
+B        3         1         0         3
+C        6         4         3         0
+```
+
+**Purpose:**
+
+Verifies that the algorithm finds shorter paths through intermediate locations. For example, the shortest distance from W to B is `3` through A instead of the direct cost `6`.
+
+#### Test Case 2: Disconnected Graph (Edge Case)
+
+**Input:**
+
+```text
+3
+W A B
+1
+W A 4
+```
+
+**Expected Output:**
+
+```text
+Floyd-Warshall Matrix:
+
+         W         A         B
+W        0         4        INF
+A        4         0        INF
+B       INF       INF        0
+```
+
+**Purpose:**
+
+Verifies that the algorithm handles disconnected locations correctly. Location B cannot be reached from W or A, so the corresponding distances remain `INF`.
+
+#### Test Case 3: Original Connected Graph
+
+**Input:**
+
+```text
+4
+A B C D
+4
+A B 5
+A C 10
+B C 2
+C D 3
+```
+
+**Expected Output:**
+
+```text
+Floyd-Warshall Matrix:
+
+         A         B         C         D
+A        0         5         7        10
+B        5         0         2         5
+C        7         2         0         3
+D       10         5         3         0
+```
+
+**Purpose:**
+
+Verifies that the algorithm correctly calculates shortest distances using multiple intermediate locations. For example, the shortest distance from A to D is `10`, through B and C.
+
+### 6. Difference Between Dijkstra and Floyd–Warshall
+
+Both Dijkstra and Floyd–Warshall are shortest-path algorithms, but they are used for different purposes.
+
+**Dijkstra's Algorithm:**
+
+Dijkstra finds the shortest paths from one starting location to all other reachable locations. It is appropriate when we need to find the shortest route from a specific starting point to other locations. It works with non-negative edge weights.
+
+**Floyd–Warshall Algorithm:**
+
+Floyd–Warshall finds the shortest distances between all pairs of locations. It is appropriate when we need to know the shortest distance between any two locations in the city. It can also handle negative edge weights.
+
+----
+
 ## Minimum-Cost Infrastructure
 
 **Module:** Minimum-Cost Infrastructure  
