@@ -56,12 +56,10 @@ int main() {
     vector<string> locations(n);
     unordered_map<string, int> locationIndex;
 
-    cout << "\nEnter the names of the locations:\n";
+    cout << "\nEnter the names of all locations in one line (separated by spaces): ";
 
     for (int i = 0; i < n; i++) {
-        cout << "Location " << i + 1 << ": ";
         cin >> locations[i];
-
         locationIndex[locations[i]] = i;
     }
 
@@ -73,16 +71,8 @@ int main() {
         string from, to;
         int cost;
 
-        cout << "\nConnection " << i + 1 << ":\n";
-
-        cout << "Enter starting location: ";
-        cin >> from;
-
-        cout << "Enter destination location: ";
-        cin >> to;
-
-        cout << "Enter installation cost: ";
-        cin >> cost;
+        cout << "Connection " << i + 1 << " (From To Cost): ";
+        cin >> from >> to >> cost;
 
         if (locationIndex.find(from) == locationIndex.end() ||
             locationIndex.find(to) == locationIndex.end()) {
@@ -136,4 +126,3 @@ int main() {
 
     return 0;
 }
-
