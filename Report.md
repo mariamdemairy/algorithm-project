@@ -1,3 +1,196 @@
+## Shortest Paths – Dijkstra
+ 
+**Module:** Shortest Paths (Part 1)  
+**Algorithm:** Dijkstra's Algorithm (binary min-heap)  
+**Contributor:** Jumana
+ 
+### 1. Problem Description and Representation
+ 
+The Shortest Paths problem aims to find the cheapest route from a selected warehouse to every other location in the Smart City Delivery System, and to display the route to a selected destination.
+ 
+The city is modeled as an **undirected weighted graph**:
+- Each vertex represents a location.
+- Each edge represents a road between two locations.
+- Each edge weight represents the non-negative travel cost of that road.
+ 
+The graph is stored as an **adjacency list**, `vector<vector<pair<int,int> > > adj`, where `adj[u]` holds `(neighbor, cost)` pairs. Because roads are undirected, each road is inserted twice, once for each direction. Location names are mapped to integer indices with a `map<string,int>`. An adjacency list needs `O(V + E)` space and suits sparse road networks.
+ 
+Two arrays are used:
+- `dist[]` stores the cheapest known cost from the warehouse. `INT_MAX` represents `INF` (unreachable).
+- `parent[]` stores the previous location on the best known path (`-1` means none).
+ 
+The program reads the number of locations and roads, the location names, the roads (`from to cost`), and finally the warehouse and the destination. It rejects unknown location names and negative costs.
+ 
+### 2. Algorithm: Dijkstra
+ 
+Dijkstra's algorithm finds the cheapest route from one source to all other locations when all edge costs are non-negative. Our implementation uses a binary min-heap (`priority_queue` with `greater<pair<int,int> >`) that stores `(distance, vertex)` pairs.
+ 
+The algorithm follows these steps:
+ 
+1. Set `dist[source] = 0` and all other distances to `INF`. Push `(0, source)` into the heap.
+2. Pop the entry with the smallest distance `(d, u)`.
+3. If `d != dist[u]`, the entry is outdated, so skip it (**lazy update**).
+4. For every road `u -> v` with cost `w`, apply **relaxation**: if `dist[u] + w < dist[v]`, set `dist[v] = dist[u] + w`, set `parent[v] = u`, and push `(dist[v], v)`. The check `w <= INT_MAX - dist[u]` prevents integer overflow.
+5. Repeat until the heap is empty.
+ 
+**Path reconstruction:** if `dist[destination]` is `INF`, the program prints `No path`. Otherwise, it follows `parent[]` from the destination back to the warehouse and reverses the sequence.
+ 
+The algorithm is greedy. When a non-outdated entry is popped, its distance is final, because no negative edge can make it shorter. For this reason, negative costs are rejected. A standard priority queue cannot update existing entries, so improved distances are pushed again and the old entries are skipped when popped.
+ 
+### 3. Complexity Analysis
+ 
+Let `V` be the number of locations and `E` the number of roads.
+ 
+| Version | Time | Space |
+|---|---|---|
+| Array with linear minimum scan | `O(V² + E)` | `O(V + E)` |
+| **Binary min-heap (our implementation)** | **`O((V + E) log V)`** | **`O(V + E)`** |
+ 
+Each successful relaxation pushes at most one heap entry, so the heap holds at most `O(E)` entries, and each push or pop costs `O(log V)`. The adjacency list takes `O(V + E)` space, and the `dist` and `parent` arrays take `O(V)`. Path reconstruction takes `O(V)`.
+ 
+### 4. Testing and Results
+ 
+The Dijkstra implementation was tested using four test cases. The program was compiled with `g++ -std=c++11` and the input prompts are omitted from the actual outputs below.
+ 
+#### Test Case 1: Assignment Sample – Connected Graph
+ 
+**Input:**
+ 
+```text
+4 5
+W A B C
+W A 2
+W B 6
+A B 1
+A C 7
+B C 3
+W C
+```
+ 
+**Expected Output:**
+ 
+```text
+Dijkstra from W:
+W: 0 A: 2 B: 3 C: 6
+Path to C: W -> A -> B -> C
+Total cost: 6
+```
+ 
+**Actual Output:**
+ 
+```text
+Dijkstra from W:
+W: 0 A: 2 B: 3 C: 6
+Path to C: W -> A -> B -> C
+Total cost: 6
+```
+ 
+**Purpose:** Verifies the main behavior. The direct road W–B costs `6`, but the route through A costs `2 + 1 = 3`, so the algorithm finds the cheaper indirect path.
+ 
+#### Test Case 2: Unreachable Destination (Edge Case)
+ 
+**Input:**
+ 
+```text
+3 1
+W A B
+W A 4
+W B
+```
+ 
+**Expected Output:**
+ 
+```text
+Dijkstra from W:
+W: 0 A: 4 B: INF
+Path to B: No path
+```
+ 
+**Actual Output:**
+ 
+```text
+Dijkstra from W:
+W: 0 A: 4 B: INF
+Path to B: No path
+```
+ 
+**Purpose:** Verifies `INF` handling. Location B has no road, so its distance stays `INF` and no path is printed.
+ 
+#### Test Case 3: One Location, Source Equals Destination (Edge Case)
+ 
+**Input:**
+ 
+```text
+1 0
+W
+W W
+```
+ 
+**Expected Output:**
+ 
+```text
+Dijkstra from W:
+W: 0
+Path to W: W
+Total cost: 0
+```
+ 
+**Actual Output:**
+ 
+```text
+Dijkstra from W:
+W: 0
+Path to W: W
+Total cost: 0
+```
+ 
+**Purpose:** Verifies the smallest possible graph (one location, no roads) and a path of length zero.
+ 
+#### Test Case 4: Original Graph with Competing Routes
+ 
+**Input:**
+ 
+```text
+6 8
+Hub Mall Port Park School Clinic
+Hub Mall 4
+Hub Port 2
+Port Mall 1
+Mall Park 5
+Port School 8
+Park School 3
+School Clinic 1
+Park Clinic 6
+Hub Clinic
+```
+ 
+**Expected Output (calculated by hand):**
+ 
+```text
+Dijkstra from Hub:
+Hub: 0 Mall: 3 Port: 2 Park: 8 School: 10 Clinic: 11
+Path to Clinic: Hub -> Port -> School -> Clinic
+Total cost: 11
+```
+ 
+**Actual Output:**
+ 
+```text
+Dijkstra from Hub:
+Hub: 0 Mall: 3 Port: 2 Park: 8 School: 10 Clinic: 11
+Path to Clinic: Hub -> Port -> School -> Clinic
+Total cost: 11
+```
+ 
+**Purpose:** Verifies relaxation on a larger graph. Mall improves from `4` to `3` through Port, School is `min(2 + 8, 8 + 3) = 10`, and Clinic is `min(10 + 1, 8 + 6) = 11`.
+ 
+All four tests produced the expected output.
+ 
+### 5. When Dijkstra Is Appropriate
+ 
+Dijkstra is appropriate when we need the cheapest routes from **one warehouse** to many destinations and all road costs are non-negative, especially on sparse road networks. When routes between **all pairs** of locations are needed on a small or dense graph, Floyd–Warshall (Part 2) is the better choice.
+ 
+----
 ## Shortest Paths – Floyd–Warshall
 
 **Module:** Shortest Paths (Part 2)  
