@@ -25,7 +25,7 @@ public:
         if (parent[x] == x)
             return x;
 
-        return find(parent[x]);
+        return parent[x] = find(parent[x]);
     }
 
     bool unite(int x, int y) {
@@ -46,25 +46,47 @@ bool compare(Edge a, Edge b) {
 
 int main() {
     int n, m;
-    cin >> n >> m;
+
+    cout << "Enter the number of locations: ";
+    cin >> n;
+
+    cout << "Enter the number of connections: ";
+    cin >> m;
 
     vector<string> locations(n);
     unordered_map<string, int> locationIndex;
 
+    cout << "\nEnter the names of the locations:\n";
+
     for (int i = 0; i < n; i++) {
+        cout << "Location " << i + 1 << ": ";
         cin >> locations[i];
+
         locationIndex[locations[i]] = i;
     }
 
     vector<Edge> edges;
 
+    cout << "\nEnter the connections (From To Cost):\n";
+
     for (int i = 0; i < m; i++) {
         string from, to;
         int cost;
 
-        cin >> from >> to >> cost;
+        cout << "\nConnection " << i + 1 << ":\n";
 
-        if (locationIndex.find(from) == locationIndex.end() || locationIndex.find(to) == locationIndex.end()) {
+        cout << "Enter starting location: ";
+        cin >> from;
+
+        cout << "Enter destination location: ";
+        cin >> to;
+
+        cout << "Enter installation cost: ";
+        cin >> cost;
+
+        if (locationIndex.find(from) == locationIndex.end() ||
+            locationIndex.find(to) == locationIndex.end()) {
+
             cout << "Invalid location name." << endl;
             return 0;
         }
@@ -83,7 +105,10 @@ int main() {
     vector<Edge> mst;
     int totalCost = 0;
 
+    cout << "\nCalculating Minimum Spanning Tree...\n";
+
     for (int i = 0; i < edges.size(); i++) {
+
         if (dsu.unite(edges[i].u, edges[i].v)) {
             mst.push_back(edges[i]);
             totalCost += edges[i].cost;
@@ -94,18 +119,21 @@ int main() {
     }
 
     if (mst.size() != n - 1) {
-        cout << "No spanning tree exists." << endl;
+        cout << "\nNo spanning tree exists." << endl;
         cout << "The network is disconnected." << endl;
         return 0;
     }
 
-    cout << "Selected MST edges:" << endl;
+    cout << "\nSelected MST edges:" << endl;
 
     for (int i = 0; i < mst.size(); i++) {
-        cout << locations[mst[i].u] << " - " << locations[mst[i].v] << " : " << mst[i].cost << endl;
+        cout << locations[mst[i].u] << " - "
+             << locations[mst[i].v] << " : "
+             << mst[i].cost << endl;
     }
 
     cout << "Total installation cost: " << totalCost << endl;
 
     return 0;
 }
+
