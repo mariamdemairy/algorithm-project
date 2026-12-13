@@ -375,32 +375,47 @@ Kruskal's Algorithm is a greedy algorithm that constructs a Minimum Spanning Tre
 The algorithm follows these steps:
 
 1. Read the number of locations and candidate communication links.
-2. Sort all edges in ascending order based on their installation costs.
-3. Initialize a Disjoint Set Union (DSU) data structure, where each location initially belongs to a separate set.
-4. Process the sorted edges one by one.
-5. Check whether the endpoints of each edge belong to different sets.
-6. If they belong to different sets, select the edge and merge the two sets.
-7. If they belong to the same set, reject the edge because adding it would create a cycle.
-8. Continue until exactly `V - 1` edges have been selected, where `V` is the number of locations.
-9. Display the selected MST edges and calculate the total installation cost.
+2. Read the names of all locations and assign each location an integer index.
+3. Store the location names in a vector and use an `unordered_map` to map each name to its corresponding index.
+4. Read the connections and their installation costs.
+5. Check whether the entered location names exist. If either location is invalid, display an error message and terminate the program.
+6. Sort all edges in ascending order based on their installation costs.
+7. Initialize a Disjoint Set Union (DSU) data structure, where each location initially belongs to a separate set.
+8. Process the sorted edges one by one.
+9. Use the `unite()` function to check whether the endpoints belong to different sets.
+10. If they belong to different sets, select the edge, merge the two sets, and add its cost to the total installation cost.
+11. If they belong to the same set, reject the edge because adding it would create a cycle.
+12. Stop when exactly `V - 1` edges have been selected.
+13. Display the selected MST edges and the total installation cost.
 
-If fewer than `V - 1` edges are selected after processing all available edges, the graph is disconnected, and no spanning tree exists.
+If fewer than `V - 1` edges are selected after processing all available edges, the graph is disconnected, and no spanning tree exists. The program displays an appropriate error message.
 
 ### 3. Graph Representation and Data Structures
 
 The implementation uses the following data structures:
 
-- **Edge Structure:** Stores the two endpoints of a communication link and its installation cost.
+- **Edge Structure:** Stores the two endpoints of a communication link (`u`, `v`) and its installation cost (`cost`).
 - **Vector:** Stores location names, candidate edges, and selected MST edges.
-- **Unordered Map:** Maps location names to integer indices for efficient vertex lookup.
+- **Unordered Map:** Maps location names to integer indices for efficient average-case lookup.
 - **Disjoint Set Union (DSU):** Maintains connected components and efficiently detects cycles.
 
-The DSU implementation uses two optimization techniques:
+The DSU implementation uses **Path Compression** to optimize the Find operation.
 
-- **Path Compression:** Makes future Find operations faster by connecting visited vertices directly to their representative.
-- **Union by Rank:** Merges the smaller-rank tree under the larger-rank tree to keep the DSU structure balanced.
+**Path Compression:**
 
-These techniques make cycle detection and set merging very efficient.
+When searching for the representative of a set, the `find()` function recursively follows parent pointers until it reaches the root. During the return process, it updates the parent of each visited node directly to the root.
+
+This reduces the depth of the DSU trees and makes future Find operations faster.
+
+**Union Operation:**
+
+The `unite()` function:
+1. Finds the root of each endpoint.
+2. Checks whether both endpoints already belong to the same set.
+3. If their roots are equal, it returns `false`, indicating that adding the edge would create a cycle.
+4. Otherwise, it makes the root of the second set a child of the root of the first set and returns `true`.
+
+**Note:** The implementation uses Path Compression but does not implement Union by Rank or Union by Size.
 
 ### 4. Minimum Spanning Tree vs. Shortest-Path Tree
 
@@ -423,41 +438,49 @@ Let:
 
 The time complexity consists of the following operations:
 
-1. **Graph Input and Initialization:** `O(V + E)` average, including location mapping.
+1. **Graph Input and Initialization:** `O(V + E)` average, including location mapping and edge storage.
 2. **Sorting Edges:** `O(E log E)`, because all edges must be sorted by installation cost.
-3. **DSU Operations:** `O(E α(V))`, where `α(V)` is the inverse Ackermann function, which grows extremely slowly.
+3. **DSU Operations:** `O(E log V)` amortized upper bound with Path Compression only.
 4. **Constructing and Displaying the MST:** `O(V)`.
 
-Therefore, the overall time complexity is:
+Therefore, a conservative overall time complexity is:
 
-**`O(V + E log E + E α(V))`**
+**`O(V + E log E + E log V)`**
 
-This is commonly simplified to:
+For a simple graph, this is commonly simplified to:
 
-**`O(E log E)`**
+**`O(V + E log E)`**
 
 The space complexity is:
 
 **`O(V + E)`**
 
-This is because the implementation stores the vertices, edges, DSU arrays, and selected MST edges.
+This is because the implementation stores:
+- `O(V)` space for location names, the location lookup map, and the DSU parent array.
+- `O(E)` space for the candidate edges.
+- `O(V)` space for the selected MST edges.
 
 ### 6. Testing and Results
 
-The implementation was tested using three different test cases to verify its correctness.
+The implementation was tested using three different test cases to verify its correctness. The following inputs show the interactive console prompts produced by the program, with the test values entered after each prompt.
 
 #### Test Case 1: Original Sample – Connected Graph
 
-**Input:**
+**Input (Console Interaction):**
 
 ```text
-4 5
-W A B C
-W A 4
-W B 2
-A B 1
-A C 5
-B C 3
+Enter the number of locations: 4
+Enter the number of connections: 5
+
+Enter the names of the locations (separated by spaces): W A B C
+
+Enter the connections (From To Cost):
+
+Connection 1 (From To Cost): W A 4
+Connection 2 (From To Cost): W B 2
+Connection 3 (From To Cost): A B 1
+Connection 4 (From To Cost): A C 5
+Connection 5 (From To Cost): B C 3
 ```
 
 **Expected Output:**
@@ -474,13 +497,18 @@ Total installation cost: 6
 
 #### Test Case 2: Disconnected Network
 
-**Input:**
+**Input (Console Interaction):**
 
 ```text
-4 2
-W A B C
-W A 2
-B C 3
+Enter the number of locations: 4
+Enter the number of connections: 2
+
+Enter the names of the locations (separated by spaces): W A B C
+
+Enter the connections (From To Cost):
+
+Connection 1 (From To Cost): W A 2
+Connection 2 (From To Cost): B C 3
 ```
 
 **Expected Output:**
@@ -494,18 +522,23 @@ The network is disconnected.
 
 #### Test Case 3: Graph Containing Cycles
 
-**Input:**
+**Input (Console Interaction):**
 
 ```text
-5 7
-A B C D E
-A B 4
-A C 2
-B C 1
-B D 5
-C D 8
-C E 10
-D E 2
+Enter the number of locations: 5
+Enter the number of connections: 7
+
+Enter the names of the locations (separated by spaces): A B C D E
+
+Enter the connections (From To Cost):
+
+Connection 1 (From To Cost): A B 4
+Connection 2 (From To Cost): A C 2
+Connection 3 (From To Cost): B C 1
+Connection 4 (From To Cost): B D 5
+Connection 5 (From To Cost): C D 8
+Connection 6 (From To Cost): C E 10
+Connection 7 (From To Cost): D E 2
 ```
 
 **Expected Output:**
@@ -520,6 +553,8 @@ Total installation cost: 10
 ```
 
 **Purpose:** Verifies that the algorithm rejects edges that would create cycles while still connecting all five locations. The resulting MST has a total installation cost of `1 + 2 + 2 + 5 = 10`.
+
+**Note:** Edges with equal costs may be processed in a different order because the sorting comparator only compares edge costs. This does not affect the minimum total installation cost.
 
 ----
 
