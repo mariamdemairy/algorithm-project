@@ -108,8 +108,3 @@ void runDijkstraModule() {
         cout << "\nTotal cost: " << dist[target] << "\n";
     }
 }
-
-int main() {
-    runDijkstraModule();
-    return 0;
-}

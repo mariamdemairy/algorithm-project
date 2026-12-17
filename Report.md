@@ -1,3 +1,50 @@
+# SCS315 Smart City Delivery System
+
+## Report Introduction
+
+This report documents the C++ implementation of the Smart City Delivery System assignment for SCS315, Algorithms Analysis and Design. The application models a delivery company as a collection of graph and optimization problems. It provides a console menu for shortest-path routing, minimum-cost infrastructure, task scheduling, and vehicle loading.
+
+The project uses:
+
+- **Shortest paths:** Dijkstra's algorithm and Floyd–Warshall.
+- **Minimum-cost infrastructure:** Kruskal's algorithm with a Disjoint Set Union.
+- **Task scheduling:** Kahn's algorithm for topological sorting and cycle detection.
+- **Vehicle loading:** 0/1 Knapsack using dynamic programming.
+
+The implementation follows C++11 or later. Inputs are accepted interactively, and the assignment sample cases, edge cases, and original test cases are included in this report. The shortest-path, infrastructure, and scheduling modules are designed to be selected through the integrated menu. Hussein is responsible for the 0/1 Knapsack module, its integration, testing, and report sections.
+
+## Compilation and Running Instructions
+
+Open a terminal in the project directory and compile all integrated modules with:
+
+```bash
+g++ -std=c++11 main.cpp Dijkstra.cpp floydWarshall.cpp Kruskal.cpp kahn.cpp knapsack.cpp -o SmartCity.exe
+```
+
+Run the program:
+
+```bash
+SmartCity.exe
+```
+
+On Windows PowerShell, run `.\SmartCity.exe`. The menu offers five choices:
+
+```text
+1. Shortest Paths - Dijkstra
+2. Shortest Paths - Floyd-Warshall
+3. Minimum-Cost Infrastructure - Kruskal
+4. Task Scheduling - Kahn
+5. Vehicle Loading - 0/1 Knapsack
+0. Exit
+```
+
+For a knapsack-only test build:
+
+```bash
+g++ -std=c++11 knapsack_test.cpp knapsack.cpp -o knapsack_test.exe
+.\knapsack_test.exe
+```
+
 ## Shortest Paths – Dijkstra
  
 **Module:** Shortest Paths (Part 1)  
@@ -681,3 +728,168 @@ A -> B -> C -> D
 ```
 
 **Purpose:** Verifies that the scheduler handles a graph with no dependencies. All tasks can be performed independently; the FIFO queue produces their input order.
+
+----
+
+## Vehicle Loading – 0/1 Knapsack
+
+**Module:** Vehicle Loading  
+**Algorithm:** 0/1 Knapsack dynamic programming  
+**Contributor:** Hussein
+
+### 1. Problem Description and Representation
+
+Each truck has an integer weight capacity, and each delivery order has an ID, positive integer weight, and non-negative integer profit. An order must be loaded completely or not loaded at all; partial loading is not allowed.
+
+The module stores orders in a `vector<Order>`, where each `Order` contains:
+
+- `id`: order identifier.
+- `weight`: weight required by the truck.
+- `profit`: profit earned if the complete order is loaded.
+
+The program reads the number of orders and the truck capacity, followed by one `ID weight profit` record per order. Weight and profit are validated: weights must be positive and profits must be non-negative.
+
+### 2. Dynamic-Programming State and Recurrence
+
+The lecture's DP state is used:
+
+```text
+dp[i][w] = maximum profit using the first i orders with capacity w
+```
+
+For an item at index `k = i - 1`, the recurrence is:
+
+- If `order[k].weight > w`, the order does not fit:
+
+```text
+dp[i][w] = dp[i - 1][w]
+```
+
+- Otherwise, compare skipping the order with taking it:
+
+```text
+dp[i][w] = max(dp[i - 1][w],
+               order[k].profit + dp[i - 1][w - order[k].weight])
+```
+
+The base row and column contain zero because there is no profit if no orders or capacity are available.
+
+After filling the table, reconstruction starts at `dp[n][capacity]`. If `dp[i][w] != dp[i - 1][w]`, order `i - 1` was taken, so the selected ID is recorded and the remaining capacity is reduced by its weight. Ties are not required to produce a unique set because multiple optimal combinations can exist.
+
+### 3. Profit-to-Weight Ratio Is Not Always Optimal
+
+A greedy profit-to-weight strategy is safe for fractional knapsack because an item can be divided. It is not safe for 0/1 Knapsack because an order cannot be divided. For the assignment sample, the ratios are:
+
+```text
+A: 5/3, B: 3/2, C: 7/4
+```
+
+Selecting C first leaves only 1 unit of capacity and obtains profit 7, while A and B fit exactly within capacity 5 and obtain profit 8. Therefore, a locally attractive ratio may block a better combination. The DP recurrence compares take and skip alternatives, allowing it to obtain the global optimum.
+
+### 4. Complexity Analysis
+
+Let `n` be the number of orders and `W` be the truck capacity.
+
+| Operation | Time | Space |
+|---|---|---|
+| DP table construction | `O(nW)` | `O(nW)` |
+| Solution reconstruction | `O(n)` | Uses the table |
+| Overall module | `O(nW)` | `O(nW)` |
+
+The table contains `(n + 1)(W + 1)` states. Every state performs a constant-time skip/take comparison. Reconstruction examines at most `n` orders.
+
+### 5. Knapsack Test Cases
+
+#### Test Case 1: Assignment Sample
+
+**Input:**
+
+```text
+3 5
+A 3 5
+B 2 3
+C 4 7
+```
+
+**Expected output:**
+
+```text
+Selected orders: A B
+Total weight: 5
+Maximum profit: 8
+```
+
+**Actual integrated-menu output:**
+
+```text
+Selected orders: A B
+Total weight: 5
+Maximum profit: 8
+```
+
+**Purpose:** Verifies the standard case and shows that dynamic programming beats a greedy ratio choice.
+
+#### Test Case 2: No Order Fits (Edge Case)
+
+**Input:**
+
+```text
+2 2
+A 3 9
+B 4 10
+```
+
+**Expected output:**
+
+```text
+Selected orders: None
+Total weight: 0
+Maximum profit: 0
+```
+
+**Actual integrated-menu output:**
+
+```text
+Selected orders: None
+Total weight: 0
+Maximum profit: 0
+```
+
+**Purpose:** Verifies the required edge behavior when every order exceeds the truck capacity.
+
+#### Test Case 3: Original Combination Case
+
+**Input:**
+
+```text
+3 5
+X 2 6
+Y 3 8
+Z 5 12
+```
+
+**Expected output:**
+
+```text
+Selected orders: X Y
+Total weight: 5
+Maximum profit: 14
+```
+
+**Actual integrated-menu output:**
+
+```text
+Selected orders: X Y
+Total weight: 5
+Maximum profit: 14
+```
+
+**Purpose:** Provides an original test case that demonstrates a combination of two smaller orders is better than selecting the highest-value order alone.
+
+The automated knapsack test target reports all three cases as `PASS`.
+
+## Conclusion
+
+The Smart City Delivery System was implemented as an interactive C++ console application with an integrated menu and four complete algorithm modules. The module representations, greedy and dynamic-programming choices, complexity analyses, sample cases, edge cases, and original tests are documented in this report.
+
+The 0/1 Knapsack implementation uses the lecture recurrence and a two-dimensional DP table to find the maximum profit, then backtracks through the table to reconstruct selected orders. It handles no-order-fits cases without pretending that an order can be loaded. The ratio counterexample demonstrates why greedy selection is not always globally optimal for 0/1 constraints.

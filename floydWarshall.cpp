@@ -65,8 +65,7 @@ void runFloydWarshall(vector<vector<long long>> dist, vector<string>& vertices) 
 }
 
 
-int main() {
-
+void runFloydWarshallModule() {
     int numOfVertices;
     int numOfRoads;
 
@@ -77,7 +76,7 @@ int main() {
 
     if (numOfVertices <= 0) {
         cout << "Invalid number of locations.\n";
-        return 0;
+        return;
     }
 
     vector<string> vertices(numOfVertices);
@@ -99,7 +98,7 @@ int main() {
 
     if (numOfRoads < 0) {
         cout << "Invalid number of roads.\n";
-        return 0;
+        return;
     }
 
     cout << "\nEnter each road as: Location1 Location2 Cost\n";
@@ -114,7 +113,7 @@ int main() {
 
         if (cost < 0) {
             cout << "Invalid road cost. Costs must be non-negative.\n";
-            return 0;
+            return;
         }
 
         int fromIndex = -1;
@@ -130,11 +129,14 @@ int main() {
             }
         }
 
-            dist[fromIndex][toIndex] = cost;
-            dist[toIndex][fromIndex] = cost;
+        if (fromIndex == -1 || toIndex == -1) {
+            cout << "Invalid location name.\n";
+            return;
+        }
+
+        dist[fromIndex][toIndex] = cost;
+        dist[toIndex][fromIndex] = cost;
     }
 
     runFloydWarshall(dist, vertices);
-
-    return 0;
 }

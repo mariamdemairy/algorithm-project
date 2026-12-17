@@ -35,7 +35,7 @@ vector<int> kahn(int V, const vector<vector<int> >& adj) {
 }
 
 
-int main() {
+void runKahnModule() {
     int V, E;
     cout<<"Enter number of tasks: ";
     cin>> V;
@@ -44,7 +44,7 @@ int main() {
 
     if (V<= 0 ||E < 0) {
         cout<< "Invalid input!" << endl;
-        return 1;
+        return;
     }
 
     vector<string> taskNames(V);
@@ -55,7 +55,7 @@ int main() {
         cin >> taskNames[i];
         if (taskId.find(taskNames[i]) != taskId.end()) {
             cout << "Duplicate task name!" << endl;
-            return 1;
+            return;
         }
         taskId[taskNames[i]] = i;
     }
@@ -70,7 +70,7 @@ int main() {
         if (taskId.find(u) ==taskId.end() ||
             taskId.find(v) == taskId.end()) {
             cout << "Invalid task name!" << endl;
-            return 1;
+            return;
         }
         adj[taskId[u]].push_back(taskId[v]);
     }
@@ -91,5 +91,5 @@ int main() {
         cout <<endl;
     }
 
-    return 0;
+    return;
 }

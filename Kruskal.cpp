@@ -44,7 +44,7 @@ bool compare(Edge a, Edge b) {
     return a.cost < b.cost;
 }
 
-int main() {
+void runKruskalModule() {
     int n, m;
 
     cout << "Enter the number of locations: ";
@@ -52,6 +52,11 @@ int main() {
 
     cout << "Enter the number of connections: ";
     cin >> m;
+
+    if (n <= 0 || m < 0) {
+        cout << "Invalid input.\n";
+        return;
+    }
 
     vector<string> locations(n);
     unordered_map<string, int> locationIndex;
@@ -78,7 +83,7 @@ int main() {
             locationIndex.find(to) == locationIndex.end()) {
 
             cout << "Invalid location name." << endl;
-            return 0;
+            return;
         }
 
         Edge e;
@@ -97,26 +102,26 @@ int main() {
 
     cout << "\nCalculating Minimum Spanning Tree...\n";
 
-    for (int i = 0; i < edges.size(); i++) {
+    for (size_t i = 0; i < edges.size(); i++) {
 
         if (dsu.unite(edges[i].u, edges[i].v)) {
             mst.push_back(edges[i]);
             totalCost += edges[i].cost;
         }
 
-        if (mst.size() == n - 1)
+        if ((int)mst.size() == n - 1)
             break;
     }
 
-    if (mst.size() != n - 1) {
+    if ((int)mst.size() != n - 1) {
         cout << "\nNo spanning tree exists." << endl;
         cout << "The network is disconnected." << endl;
-        return 0;
+        return;
     }
 
     cout << "\nSelected MST edges:" << endl;
 
-    for (int i = 0; i < mst.size(); i++) {
+    for (size_t i = 0; i < mst.size(); i++) {
         cout << locations[mst[i].u] << " - "
              << locations[mst[i].v] << " : "
              << mst[i].cost << endl;
@@ -124,5 +129,5 @@ int main() {
 
     cout << "Total installation cost: " << totalCost << endl;
 
-    return 0;
+    return;
 }
